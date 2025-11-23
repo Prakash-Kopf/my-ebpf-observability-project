@@ -1,0 +1,8 @@
+dist/
+**/.DS_Store
+*.o
+*.skel.h
+*.bpffmt
+*.bpf.o
+*.map
+*.d

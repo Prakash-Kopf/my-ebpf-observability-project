@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 39,
+  "title": "NetMon (eBPF) – Drops • DSCP • Retrans • Anomalies",
+  "tags": ["ebpf","netmon","network"],
+  "timezone": "browser",
+  "refresh": "10s",
+  "templating": {
+    "list": [
+      {
+        "name": "if",
+        "type": "query",
+        "datasource": null,
+        "refresh": 1,
+        "hide": 0,
+        "query": "label_values(netmon_if_pkts_total, if)",
+        "current": { "text": "eth0", "value": "eth0" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Packets per second ({{$if}})",
+      "gridPos": {"x":0,"y":0,"w":8,"h":5},
+      "targets": [
+        { "expr": "netmon_if_pkts_rps{if=~\"$if\"}", "legendFormat": "{{if}}" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "TCP Retrans /s",
+      "gridPos": {"x":8,"y":0,"w":4,"h":5},
+      "targets": [
+        { "expr": "netmon_tcp_retrans_rps", "legendFormat": "retrans/s" }
+      ]
+    },
+    {
+      "type": "barchart",
+      "title": "Drop reasons (pps, {{$if}})",
+      "gridPos": {"x":0,"y":5,"w":12,"h":8},
+      "options": { "orientation": "horizontal", "stacking": "normal" },
+      "targets": [
+        { "expr": "netmon_drop_rps{if=~\"$if\"}", "legendFormat": "{{rname}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Header anomalies (pps, {{$if}})",
+      "gridPos": {"x":0,"y":13,"w":12,"h":8},
+      "fieldConfig": { "defaults": { "unit": "pps" } },
+      "targets": [
+        { "expr": "netmon_hdr_anomaly_rps{if=~\"$if\"}", "legendFormat": "{{type}}" }
+      ]
+    },
+    {
+      "type": "heatmap",
+      "title": "DSCP distribution (pps, {{$if}})",
+      "gridPos": {"x":0,"y":21,"w":12,"h":8},
+      "targets": [
+        { "expr": "netmon_dscp_rps{if=~\"$if\"}", "legendFormat": "{{dscp}}" }
+      ],
+      "options": { "yAxis": { "decimals": 0 } }
+    },
+    {
+      "type": "text",
+      "title": "Top flows (live)",
+      "gridPos": {"x":0,"y":29,"w":12,"h":4},
+      "options": { "content": "Open **http://localhost:9108/flows** to view the current top flows (by rx_pkts)." }
+    }
+  ]
+}
